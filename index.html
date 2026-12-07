@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChatGPT</title>
+  <style>
+    :root {
+      --bg-main: #ffffff;
+      --bg-sidebar: #f9f9f9;
+      --bg-hover: #ececec;
+      --bg-active: #eaeaea;
+      --border: #e5e5e5;
+      --text-main: #0d0d0d;
+      --text-muted: #5d5d5d;
+      --text-soft: #8e8ea0;
+      --accent-blue: #1d6ef2;
+      --pill-bg: #f4f4f4;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      display: flex;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      background: var(--bg-main);
+      color: var(--text-main);
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 260px;
+      min-width: 260px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid #efefef;
+      display: flex;
+      flex-direction: column;
+      padding: 12px 10px;
+      user-select: none;
+    }
+
+    .sidebar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 6px 10px;
+    }
+
+    .brand {
+      font-weight: 600;
+      font-size: 16px;
+      letter-spacing: -0.2px;
+      color: #111;
+    }
+
+    .top-icons {
+      display: flex;
+      gap: 6px;
+      color: var(--text-muted);
+    }
+
+    .icon-btn {
+      width: 30px;
+      height: 30px;
+      border: none;
+      background: transparent;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      color: var(--text-muted);
+      font-size: 15px;
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-main);
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      font-size: 14px;
+      color: #1f1f1f;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      width: 100%;
+      text-align: left;
+    }
+
+    .menu-item:hover {
+      background: var(--bg-hover);
+    }
+
+    .menu-item.active {
+      background: var(--bg-active);
+      font-weight: 500;
+    }
+
+    .menu-icon {
+      width: 18px;
+      text-align: center;
+      font-size: 14px;
+      color: #333;
+    }
+
+    .section-title {
+      font-size: 12px;
+      color: var(--text-soft);
+      padding: 16px 10px 6px;
+      font-weight: 500;
+    }
+
+    .empty-projects {
+      font-size: 13px;
+      color: #a1a1aa;
+      padding: 2px 10px 8px;
+    }
+
+    .chat-list {
+      flex: 1;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .chat-list::-webkit-scrollbar {
+      width: 4px;
+    }
+    .chat-list::-webkit-scrollbar-thumb {
+      background: #d4d4d8;
+      border-radius: 4px;
+    }
+
+    .chat-link {
+      display: block;
+      padding: 8px 10px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      color: #262626;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+      margin-bottom: 1px;
+    }
+
+    .chat-link:hover {
+      background: var(--bg-hover);
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid #ececec;
+      padding-top: 10px;
+      margin-top: 8px;
+    }
+
+    .user-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .user-row:hover {
+      background: var(--bg-hover);
+    }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #e11d48;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .user-meta {
+      line-height: 1.25;
+    }
+
+    .user-name {
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+
+    .user-plan {
+      font-size: 11.5px;
+      color: var(--text-soft);
+    }
+
+    .promo-btn {
+      margin-top: 8px;
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid #e5e5e5;
+      background: #fff;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #111;
+    }
+
+    .promo-btn:hover {
+      background: #f5f5f5;
+    }
+
+    /* Main area */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      background: var(--bg-main);
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 14px 20px;
+      gap: 14px;
+    }
+
+    .free-offer {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: #1d4ed8;
+      cursor: pointer;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #eff6ff;
+    }
+
+    .workspace {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0 24px 80px;
+      overflow-y: auto;
+    }
+
+    .workspace.has-messages {
+      justify-content: flex-start;
+      padding-top: 12px;
+      padding-bottom: 150px;
+    }
+
+    .greeting {
+      font-size: 30px;
+      font-weight: 500;
+      letter-spacing: -0.4px;
+      margin-bottom: 24px;
+      color: #111;
+      text-align: center;
+    }
+
+    .messages {
+      width: 100%;
+      max-width: 760px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .msg-user {
+      align-self: flex-end;
+      background: #f4f4f4;
+      color: #111;
+      padding: 10px 16px;
+      border-radius: 20px;
+      max-width: 75%;
+      font-size: 15px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+    }
+
+    .msg-bot {
+      align-self: flex-start;
+      max-width: 85%;
+      font-size: 15.5px;
+      line-height: 1.55;
+      color: #111;
+      padding: 4px 2px;
+      white-space: pre-wrap;
+    }
+
+    .thinking-label {
+      font-size: 13px;
+      color: var(--text-soft);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot-pulse {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #8e8ea0;
+      animation: pulse 1.2s infinite ease-in-out;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.3; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.1); }
+    }
+
+    /* Composer */
+    .composer-wrap {
+      width: 100%;
+      max-width: 760px;
+      background: #fff;
+      border: 1px solid #e3e3e3;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+      border-radius: 26px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .workspace.has-messages .composer-wrap {
+      position: fixed;
+      bottom: 22px;
+      left: calc(260px + (100% - 260px) / 2);
+      transform: translateX(-50%);
+      width: calc(100% - 308px);
+      z-index: 10;
+    }
+
+    .plus-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      font-size: 20px;
+      color: #333;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .plus-btn:hover {
+      background: #f2f2f2;
+    }
+
+    #promptInput {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 15.5px;
+      background: transparent;
+      color: #111;
+      resize: none;
+      max-height: 150px;
+      line-height: 1.4;
+    }
+
+    .thinking-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: #f5f5f5;
+      font-size: 13px;
+      color: #444;
+      cursor: pointer;
+      border: none;
+      flex-shrink: 0;
+    }
+
+    .thinking-pill.active {
+      background: #e8f0fe;
+      color: #1967d2;
+      font-weight: 500;
+    }
+
+    .mic-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: #333;
+      font-size: 16px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .mic-btn:hover {
+      background: #f2f2f2;
+    }
+
+    .send-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: var(--accent-blue);
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .send-btn:hover {
+      background: #1558c7;
+    }
+
+    /* Bottom banner */
+    .bottom-notice {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      width: 560px;
+      max-width: calc(100vw - 290px);
+      background: #fff;
+      border: 1px solid #e6e6e6;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.08);
+      border-radius: 16px;
+      padding: 16px 18px;
+      z-index: 20;
+    }
+
+    .workspace.has-messages ~ .bottom-notice {
+      display: none;
+    }
+
+    .notice-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .notice-text {
+      font-size: 13px;
+      color: #4b5563;
+      line-height: 1.45;
+      margin-bottom: 12px;
+    }
+
+    .notice-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .btn-pill {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid #dcdcdc;
+      background: #fff;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .btn-pill.primary {
+      background: #111;
+      color: #fff;
+      border-color: #111;
+    }
+
+    .close-notice {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      border: none;
+      background: transparent;
+      color: #888;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    /* Hidden Prank Admin Panel (Ctrl + Shift + H) */
+    .admin-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .admin-backdrop.open {
+      display: flex;
+    }
+
+    .admin-modal {
+      width: 100%;
+      max-width: 540px;
+      background: #141417;
+      color: #f4f4f5;
+      border: 1px solid #2b2b30;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .admin-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .admin-badge {
+      font-size: 12px;
+      background: #27272a;
+      color: #a1a1aa;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .admin-label {
+      display: block;
+      font-size: 12.5px;
+      color: #a1a1aa;
+      margin: 10px 0 6px;
+    }
+
+    .admin-textarea, .admin-input {
+      width: 100%;
+      background: #1e1e24;
+      color: #fff;
+      border: 1px solid #32323a;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    .admin-textarea {
+      min-height: 82px;
+      resize: vertical;
+    }
+
+    .admin-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .admin-btn {
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: none;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      background: #27272a;
+      color: #fff;
+    }
+
+    .admin-btn:hover {
+      background: #3f3f46;
+    }
+
+    .admin-btn.blue {
+      background: #2563eb;
+    }
+
+    .admin-btn.blue:hover {
+      background: #1d4ed8;
+    }
+
+    .admin-btn.danger {
+      background: #7f1d1d;
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <span class="brand">ChatGPT</span>
+      <div class="top-icons">
+        <button class="icon-btn" title="Пошук" onclick="focusSearch()">🔍</button>
+        <button class="icon-btn" title="Бічна панель" onclick="newChat()">◧</button>
+      </div>
+    </div>
+
+    <button class="menu-item active" onclick="newChat()">
+      <span class="menu-icon">✎</span>
+      <span>Новий чат</span>
+    </button>
+    <button class="menu-item" onclick="toast('Зображення')">
+      <span class="menu-icon">🖼</span>
+      <span>Зображення</span>
+    </button>
+    <button class="menu-item" onclick="toast('Бібліотека')">
+      <span class="menu-icon">🗂</span>
+      <span>Бібліотека</span>
+    </button>
+    <button class="menu-item" onclick="toast('Плагіни')">
+      <span class="menu-icon">🧩</span>
+      <span>Плагіни</span>
+    </button>
+    <button class="menu-item" onclick="toast('Додатково')">
+      <span class="menu-icon">•••</span>
+      <span>Додатково</span>
+    </button>
+
+    <div class="section-title">Проєкти</div>
+    <div class="empty-projects">Немає проєктів</div>
+
+    <div class="section-title">Нещодавні</div>
+    <div class="chat-list" id="chatList">
+      <div class="chat-link" onclick="selectHistory(this)">Принудительно завершить программу</div>
+      <div class="chat-link" onclick="selectHistory(this)">Present Continuous объяснение</div>
+      <div class="chat-link" onclick="selectHistory(this)">Презентация про моряка</div>
+      <div class="chat-link" onclick="selectHistory(this)">Допомога з дробами</div>
+      <div class="chat-link" onclick="selectHistory(this)">Переклад без розділових знаків</div>
+      <div class="chat-link" onclick="selectHistory(this)">Куда вести по координатам</div>
+      <div class="chat-link" onclick="selectHistory(this)">Запуск машини</div>
+      <div class="chat-link" onclick="selectHistory(this)">Амеріго Веспуччі біографія</div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-row" onclick="newChat()">
+        <div class="avatar">КУ</div>
+        <div class="user-meta">
+          <div class="user-name">кирило</div>
+          <div class="user-plan">Free</div>
+        </div>
+      </div>
+      <button class="promo-btn" onclick="newChat()">
+        <span>🎁</span>
+        <span>Скористатися пропозицією</span>
+      </button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="top-bar">
+      <div class="free-offer" onclick="newChat()">
+        <span>🎁</span>
+        <span>Безкоштовна пропозиція</span>
+      </div>
+      <button class="icon-btn" title="Історія" onclick="newChat()">🕒</button>
+    </div>
+
+    <div class="workspace" id="workspace">
+      <h1 class="greeting" id="greeting">Що у вас на думці сьогодні?</h1>
+      <div class="messages" id="messages"></div>
+
+      <div class="composer-wrap">
+        <button class="plus-btn" title="Додати" onclick="document.getElementById('promptInput').focus()">+</button>
+        <textarea
+          id="promptInput"
+          rows="1"
+          placeholder="Запитайте будь-що"
+          onkeydown="handleKey(event)"
+          oninput="autoGrow(this)"
+        ></textarea>
+        <button class="thinking-pill" id="thinkingBtn" onclick="toggleThinking()">
+          <span>🧠</span>
+          <span>Міркування</span>
+        </button>
+        <button class="mic-btn" title="Голос" onclick="document.getElementById('promptInput').focus()">🎤</button>
+        <button class="send-btn" title="Надіслати" onclick="sendMessage()">↑</button>
+      </div>
+    </div>
+
+    <div class="bottom-notice" id="bottomNotice">
+      <button class="close-notice" onclick="document.getElementById('bottomNotice').style.display='none'">✕</button>
+      <div class="notice-title">Про ваш досвід користування ChatGPT</div>
+      <div class="notice-text">
+        Ви отримуєте той самий потужний ChatGPT із додатковими інструментами й налаштуваннями для підтримки навчання та добробуту.
+      </div>
+      <div class="notice-actions">
+        <button class="btn-pill" onclick="document.getElementById('bottomNotice').style.display='none'">Мені 18 або більше</button>
+        <button class="btn-pill primary" onclick="document.getElementById('bottomNotice').style.display='none'">Переглянути</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Скрытая админка (Ctrl + Shift + H) -->
+  <div class="admin-backdrop" id="adminModal">
+    <div class="admin-modal">
+      <div class="admin-header">
+        <strong>Прихована панель керування</strong>
+        <span class="admin-badge">Ctrl + Shift + H</span>
+      </div>
+
+      <label class="admin-label">Що відповісти на наступне повідомлення (якщо пусто — відповість за шаблоном/фразою):</label>
+      <textarea
+        class="admin-textarea"
+        id="nextReplyInput"
+        placeholder="Наприклад: Так, мене звати... або Ти чого питаєш? 😄"
+      ></textarea>
+
+      <label class="admin-label">Затримка «Міркування» (секунд):</label>
+      <input class="admin-input" type="number" id="delaySec" value="1.5" step="0.5" min="0" max="15" />
+
+      <label class="admin-label">
+        <input type="checkbox" id="typewriterMode" checked /> Ефект друку по буквах
+      </label>
+
+      <div class="admin-row">
+        <button class="admin-btn blue" onclick="saveAndCloseAdmin()">Зберегти та сховати (Esc)</button>
+        <button class="admin-btn danger" onclick="clearChat()">Очистити чат</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let thinkingEnabled = false;
+    let queuedReply = "";
+
+    function toggleThinking() {
+      thinkingEnabled = !thinkingEnabled;
+      document.getElementById("thinkingBtn").classList.toggle("active", thinkingEnabled);
+    }
+
+    function autoGrow(el) {
+      el.style.height = "auto";
+      el.style.height = Math.min(el.scrollHeight, 150) + "px";
+    }
+
+    function handleKey(e) {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    }
+
+    function selectHistory(el) {
+      document.querySelectorAll(".chat-link").forEach(x => x.style.background = "");
+      el.style.background = "#eaeaea";
+      newChat(el.textContent);
+    }
+
+    function newChat(titleText = null) {
+      const ws = document.getElementById("workspace");
+      const msgs = document.getElementById("messages");
+      msgs.innerHTML = "";
+      ws.classList.remove("has-messages");
+      const g = document.getElementById("greeting");
+      g.style.display = "block";
+      g.textContent = titleText ? titleText : "Що у вас на думці сьогодні?";
+    }
+
+    function clearChat() {
+      newChat();
+      closeAdmin();
+    }
+
+    function focusSearch() {
+      const inp = document.getElementById("promptInput");
+      inp.focus();
+    }
+
+    function toast(name) {
+      const g = document.getElementById("greeting");
+      if (!document.getElementById("workspace").classList.contains("has-messages")) {
+        g.textContent = name;
+      }
+    }
+
+    async function sendMessage() {
+      const input = document.getElementById("promptInput");
+      const text = input.value.trim();
+      if (!text) return;
+
+      const ws = document.getElementById("workspace");
+      const msgs = document.getElementById("messages");
+      const greeting = document.getElementById("greeting");
+
+      greeting.style.display = "none";
+      ws.classList.add("has-messages");
+
+      // Сообщение пользователя (друга)
+      const userRow = document.createElement("div");
+      userRow.className = "msg-row";
+      const userBubble = document.createElement("div");
+      userBubble.className = "msg-user";
+      userBubble.textContent = text;
+      userRow.appendChild(userBubble);
+      msgs.appendChild(userRow);
+
+      input.value = "";
+      input.style.height = "auto";
+      ws.scrollTop = ws.scrollHeight;
+
+      // Задержка + "Міркування"
+      const delayMs = (parseFloat(document.getElementById("delaySec").value) || 1.2) * 1000;
+      const botRow = document.createElement("div");
+      botRow.className = "msg-row";
+      const botBubble = document.createElement("div");
+      botBubble.className = "msg-bot";
+      botBubble.innerHTML = `<span class="thinking-label"><span class="dot-pulse"></span> ${thinkingEnabled ? "Міркування..." : "Думаю..."}</span>`;
+      botRow.appendChild(botBubble);
+      msgs.appendChild(botRow);
+      ws.scrollTop = ws.scrollHeight;
+
+      await new Promise(r => setTimeout(r, delayMs));
+
+      // Выбираем ответ: заданный в скрытой админке или дефолтный
+      let reply = queuedReply.trim();
+      if (reply) {
+        queuedReply = "";
+        document.getElementById("nextReplyInput").value = "";
+      } else {
+        reply = "Цікаве запитання! Але я зараз працюю у тестовому режимі — напиши мені ще раз або уточни, що саме ти маєш на увазі.";
+      }
+
+      const useTypewriter = document.getElementById("typewriterMode").checked;
+      botBubble.textContent = "";
+
+      if (useTypewriter) {
+        for (let i = 0; i < reply.length; i++) {
+          botBubble.textContent += reply[i];
+          ws.scrollTop = ws.scrollHeight;
+          await new Promise(r => setTimeout(r, 16));
+        }
+      } else {
+        botBubble.textContent = reply;
+      }
+      ws.scrollTop = ws.scrollHeight;
+    }
+
+    // Горячие клавиши скрытой админки: Ctrl + Shift + H
+    function openAdmin() {
+      document.getElementById("nextReplyInput").value = queuedReply;
+      document.getElementById("adminModal").classList.add("open");
+      setTimeout(() => document.getElementById("nextReplyInput").focus(), 50);
+    }
+
+    function closeAdmin() {
+      document.getElementById("adminModal").classList.remove("open");
+    }
+
+    function saveAndCloseAdmin() {
+      queuedReply = document.getElementById("nextReplyInput").value;
+      closeAdmin();
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "h") {
+        e.preventDefault();
+        const modal = document.getElementById("adminModal");
+        if (modal.classList.contains("open")) {
+          saveAndCloseAdmin();
+        } else {
+          openAdmin();
+        }
+      } else if (e.key === "Escape") {
+        if (document.getElementById("adminModal").classList.contains("open")) {
+          saveAndCloseAdmin();
+        }
+      }
+    });
+  </script>
+</body>
+</html>
